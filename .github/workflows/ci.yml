@@ -1,0 +1,56 @@
+name: CI — проверка и сборка
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать код
+        uses: actions/checkout@v4
+
+      - name: Установить Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Проверить сборку сервисов
+        run: |
+          for s in buyers-service book-orders-service notify-service; do
+            echo "=== Сборка $s ==="
+            (cd "$s" && mvn -B package -DskipTests)
+          done
+
+      - name: Проверить docker-compose.yml
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: Вход в Docker Hub
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Сборка и отправка образов в Docker Hub
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        run: |
+          TAG="${{ github.ref_name }}"
+          for pair in \
+            "buyers-service:bookstore-buyers" \
+            "book-orders-service:bookstore-orders" \
+            "notify-service:bookstore-notify"
+          do
+            dir="${pair%%:*}"
+            img="${pair##*:}"
+            docker build -t "${{ secrets.DOCKERHUB_USER }}/$img:$TAG" -t "${{ secrets.DOCKERHUB_USER }}/$img:1.0" "$dir"
+            docker push "${{ secrets.DOCKERHUB_USER }}/$img:$TAG"
+            docker push "${{ secrets.DOCKERHUB_USER }}/$img:1.0"
+          done
