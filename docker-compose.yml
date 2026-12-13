@@ -28,13 +28,15 @@ services:
     restart: unless-stopped
 
   notify-service:
-    image: bookstore-notify
+    image: ${DOCKERHUB_USER}/bookstore-notify:1.0
+    build: ./notify-service
     networks:
       - backend
     restart: unless-stopped
 
   buyers-service:
-    image: bookstore-buyers
+    image: ${DOCKERHUB_USER}/bookstore-buyers:1.0
+    build: ./buyers-service
     environment:
       DB_HOST: postgres
       DB_PASSWORD: ${DB_PASSWORD}
@@ -46,7 +48,8 @@ services:
     restart: unless-stopped
 
   book-orders-service:
-    image: bookstore-orders
+    image: ${DOCKERHUB_USER}/bookstore-orders:1.0
+    build: ./book-orders-service
     environment:
       DB_HOST: postgres
       DB_PASSWORD: ${DB_PASSWORD}
