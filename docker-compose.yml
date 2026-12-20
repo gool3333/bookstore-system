@@ -47,7 +47,25 @@ services:
       - backend
     restart: unless-stopped
 
-  book-orders-service:
+  book-orders-service-1:
+    image: ${DOCKERHUB_USER}/bookstore-orders:1.0
+    build: ./book-orders-service
+    environment:
+      DB_HOST: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      BUYERS_URL: http://buyers-service:8080
+      NOTIFY_URL: http://notify-service:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: unless-stopped
+
+  book-orders-service-2:
     image: ${DOCKERHUB_USER}/bookstore-orders:1.0
     build: ./book-orders-service
     environment:
@@ -73,7 +91,8 @@ services:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       - buyers-service
-      - book-orders-service
+      - book-orders-service-1
+      - book-orders-service-2
       - notify-service
     networks:
       - frontend
