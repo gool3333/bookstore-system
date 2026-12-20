@@ -7,8 +7,8 @@
 Система включает 7 контейнеров (включая 2 реплики заказов):
 - **`gateway`** (`nginx:1.27-alpine`, порт `8080`) — единая точка входа, проксирование маршрутов, ограничение частоты запросов (`5r/s`, `burst=10`, статус `429`), скрытие версии сервера (`server_tokens off`), балансировка реплик `book-orders-service`.
 - **`buyers-service`** (Java 21 / Spring Boot) — справочник покупателей (CRUD, таблица `buyers` в PostgreSQL).
-- **`book-orders-service`** (Java 21 / Spring Boot) — приём и обновление заказов книг (`book_orders` в PostgreSQL), проверка покупателя через HTTP-запрос `GET /buyers/{id}`, кэширование списка заказов в Redis на 30 с (`X-Cache: MISS / HIT`) и отправка уведомлений.
-- **`notify-service`** (Java 21 / Spring Boot) — приём уведомлений о новых заказах для внешней системы «Платёжный сервис» (`POST /notify`, `GET /notifications`).
+- **`book-orders-service`** (Java 21 / Spring Boot) — приём и обновление заказов книг (`book_orders` в PostgreSQL), проверка покупателя через HTTP-запрос `GET /api/buyers/{id}`, кэширование списка заказов в Redis на 30 с (`X-Cache: MISS / HIT`) и отправка уведомлений.
+- **`notify-service`** (Java 21 / Spring Boot) — приём уведомлений о новых заказах для внешней системы «Платёжный сервис» (`POST /notify`, `GET /api/notifications`).
 - **`postgres`** (`postgres:16-alpine`) — основная БД с постоянным томом `pgdata` и проверкой готовности `healthcheck`.
 - **`redis`** (`redis:7-alpine`) — кэш списка заказов в оперативной памяти.
 
@@ -23,14 +23,14 @@
 | Метод | Путь | Описание |
 | :--- | :--- | :--- |
 | `GET` | `/health` | Проверка доступности шлюза |
-| `GET` | `/buyers` | Список всех покупателей |
-| `POST` | `/buyers` | Регистрация нового покупателя |
-| `GET` | `/buyers/{id}` | Получение покупателя по ID (`404`, если не найден) |
-| `GET` | `/book-orders` | Список всех заказов (с кэшированием в Redis, заголовок `X-Cache`) |
-| `POST` | `/book-orders` | Создание заказа (проверка `buyerId` и отправка уведомления) |
-| `PUT` | `/book-orders/{id}` | Обновление заказа (включая статус оплаты `paid`) |
-| `DELETE` | `/book-orders/{id}` | Удаление заказа |
-| `GET` | `/notifications` | Просмотр журнала уведомлений |
+| `GET` | `/api/buyers` | Список всех покупателей |
+| `POST` | `/api/buyers` | Регистрация нового покупателя |
+| `GET` | `/api/buyers/{id}` | Получение покупателя по ID (`404`, если не найден) |
+| `GET` | `/api/book-orders` | Список всех заказов (с кэшированием в Redis, заголовок `X-Cache`) |
+| `POST` | `/api/book-orders` | Создание заказа (проверка `buyerId` и отправка уведомления) |
+| `PUT` | `/api/book-orders/{id}` | Обновление заказа (включая статус оплаты `paid`) |
+| `DELETE` | `/api/book-orders/{id}` | Удаление заказа |
+| `GET` | `/api/notifications` | Просмотр журнала уведомлений |
 
 ## Запуск и проверка
 
