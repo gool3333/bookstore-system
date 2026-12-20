@@ -23,22 +23,22 @@ echo "=== Автопроверка системы «Книжный магази�
 code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/health")
 check "GET /health" "200" "$code"
 
-code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/buyers")
-check "GET /buyers" "200" "$code"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/buyers")
+check "GET /api/buyers" "200" "$code"
 
-code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/buyers/99999")
-check "GET /buyers/99999 (несуществующий)" "404" "$code"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/buyers/99999")
+check "GET /api/buyers/99999 (несуществующий)" "404" "$code"
 
-code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/book-orders" \
+code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/api/book-orders" \
   -H "Content-Type: application/json" \
   -d '{"buyerId":99999,"bookTitle":"Тест","copies":1}')
-check "POST /book-orders с несуществующим покупателем" "400" "$code"
+check "POST /api/book-orders с несуществующим покупателем" "400" "$code"
 
-code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/book-orders")
-check "GET /book-orders" "200" "$code"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/book-orders")
+check "GET /api/book-orders" "200" "$code"
 
-code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/notifications")
-check "GET /notifications" "200" "$code"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/notifications")
+check "GET /api/notifications" "200" "$code"
 
 echo "=== ИТОГ: PASS=$PASS, FAIL=$FAIL ==="
 [ "$FAIL" -eq 0 ]
